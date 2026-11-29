@@ -1,0 +1,8 @@
+err_max: 0.15
+if_debug: 1
+circle_radius: 1.5
+circle_points: 10
+circle_center_x: 0
+circle_center_y: 0
+circle_direction: 1
+circle_turns: 2

@@ -1,0 +1,17 @@
+# ============ 飞行参数（和第一、二关同名同义） ============
+err_max: 0.15          # 到达目标点的判定误差（米）
+if_debug: 1            # 1：程序自己切 OFFBOARD + 解锁；0：遥控器接管
+
+# ============ 第三关识别参数 ============
+decode_altitude: 1.5      # 识别高度（米）。默认和 ALTITUDE 一样 = 不下降
+                          # AprilTag 很耐低分辨率，1.5 m 就够；实拍太小再改 1.0
+hover_before_decode: 2.0  # 到位后先悬停几秒再识别，等姿态和画面稳定
+decode_retry: 5           # 没找到标签时最多重试几次（每次间隔约 0.5 s）
+
+# ============ 视觉服务参数（Python 节点读） ============
+vision_service: "/vision/tag_id"      # 服务名：C++ 和 Python 必须一致
+image_topic: "/usb_cam/image_raw"     # 下视相机话题
+tag_family: "36h11"                   # 标签家族：16h5 / 25h9 / 36h11
+                                      # 地图里是 36h11，写错不会报错、只会检不到
+tag_min_side_px: 40                   # 标签边长小于这个像素数就当没看见
+tag_debug_image: ""                   # 填路径（如 /tmp/tag_fail.png）则失败时存最后一帧

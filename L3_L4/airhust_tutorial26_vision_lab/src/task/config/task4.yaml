@@ -1,0 +1,19 @@
+# ============ 飞行参数（和前三关同名同义） ============
+err_max: 0.15          # 到达目标点的判定误差（米）
+if_debug: 1            # 1：程序自己切 OFFBOARD + 解锁；0：遥控器接管
+
+# ============ 第四关识别参数 ============
+decode_altitude: 1.0      # 识别时下降到的高度（米）。比 ALTITUDE 低才会下降
+                          # 字太小读不出就再降（0.8）；靶标出画面就升（1.2）
+hover_before_decode: 2.0  # 到位后先悬停几秒再识别，等姿态和画面稳定
+decode_retry: 5           # 没读出文字时最多重试几次（每次间隔约 0.5 s）
+
+# ============ 视觉服务参数（Python 节点读） ============
+vision_service: "/vision/ocr"         # 服务名：C++ 和 Python 必须一致
+image_topic: "/usb_cam/image_raw"     # 下视相机话题
+ocr_lang: "eng"                       # tesseract 语言包（英文用 eng）
+ocr_psm: 7                            # 页面分割模式：7 = 一行字，6 = 一整块
+ocr_min_chars: 3                      # 少于这么多个字符就当没读出来
+ocr_time_budget: 0.25                 # 一次服务请求最多花多久（秒），别拖掉 OFFBOARD
+ocr_text_height: 80                   # 预处理后文字的高度（px），tesseract 喜欢 30~100
+ocr_debug_image: ""                   # 填路径（如 /tmp/ocr_fail.png）则失败时存最后一帧

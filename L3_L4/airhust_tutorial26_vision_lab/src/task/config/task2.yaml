@@ -1,0 +1,17 @@
+# ============ 飞行参数（和第一关同名同义） ============
+err_max: 0.15          # 到达目标点的判定误差（米）
+if_debug: 1            # 1：程序自己切 OFFBOARD + 解锁；0：遥控器接管
+
+# ============ 第二关识别参数 ============
+decode_altitude: 0.9      # 第一次识别时下降到的高度（米）
+                          # 太低整张码会出画面，太高码的字号太小解不出
+decode_altitude_backup: 0.7  # 第一次解不出，再降到这个高度试第二次
+                             # 不想用第二次就写 0（或大于 decode_altitude 的值）
+hover_before_decode: 2.0  # 到位后先悬停几秒再识别，等姿态和画面稳定
+decode_retry: 5           # 解不出来时最多重试几次（每次间隔约 0.5 s）
+
+# ============ 视觉服务参数（Python 节点读） ============
+vision_service: "/vision/qr_decode"   # 服务名：C++ 和 Python 必须一致
+image_topic: "/usb_cam/image_raw"     # 下视相机话题
+qr_min_side_px: 30                    # 二维码边长小于这个像素数就当没看见
+qr_debug_image: ""                    # 填路径（如 /tmp/qr_fail.png）则失败时存最后一帧

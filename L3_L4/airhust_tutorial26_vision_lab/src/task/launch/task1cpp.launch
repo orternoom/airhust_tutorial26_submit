@@ -1,0 +1,9 @@
+<launch>
+    <rosparam command="load" file="$(find task)/config/task1.yaml"/>
+
+    <!-- 视觉服务：先起，C++ 才能调用 -->
+    <node pkg="task" type="task1_color.py" name="task1_color" output="screen"/>
+
+    <!-- 飞行 -->
+    <node pkg="task" type="task1" name="task1" output="screen"/>
+</launch>

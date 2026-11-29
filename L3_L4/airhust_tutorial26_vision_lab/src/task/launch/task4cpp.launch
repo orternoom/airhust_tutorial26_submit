@@ -1,0 +1,10 @@
+<launch>
+    <!-- C++ 和 Python 都从 ROS 参数服务器读参数，这里把 yaml 一次性 load 进来 -->
+    <rosparam command="load" file="$(find task)/config/task4.yaml"/>
+
+    <!-- 视觉服务：必须先起来，C++ 的 waitForExistence 才不会干等 -->
+    <node pkg="task" type="task4_ocr.py" name="task4_ocr" output="screen"/>
+
+    <!-- 飞行主程序 -->
+    <node pkg="task" type="task4" name="task4" output="screen"/>
+</launch>
