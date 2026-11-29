@@ -10,24 +10,6 @@
 using std::cout;
 using std::endl;
 
-/* ============================================================================
- * 板块四 第二关：二维码识别
- *
- * 分工：
- *   C++（本文件）              —— 负责“飞”：起飞、平飞到二维码上方、下降、
- *                                 悬停、调用视觉服务、打印结果、降落
- *   Python（scripts/task2_qr.py）—— 负责“看”：订阅下视相机、解码、把字符串返回
- *
- * 两者之间用 std_srvs/Trigger 服务连起来（和第一关是同一套思路）：
- *   request  : 空的（Trigger 没有请求字段）
- *   response : success = 这次解没解出来
- *              message = 解出来的字符串（失败时是 no_qr / no_frame，方便排查）
- *
- * 整条任务链：
- *   起飞到 ALTITUDE → 平飞到 (1, 0) 二维码正上方 → 下降到 decode_altitude
- *   → 悬停 hover_before_decode 秒 → 调服务拿字符串
- *   →（万一解不出，再降到 decode_altitude_backup 试一轮）→ 在二维码上降落
- * ========================================================================== */
 
 // ---------------------- 任务参数（都能被 config/task2.yaml 覆盖） ----------------------
 int mission_num = 0;                 // 状态机当前走到第几步
@@ -58,17 +40,7 @@ void print_param()
     cout << "遥控器offboard" << std::endl;
 }
 
-/* 调视觉服务，解不出来就重试。
- *
- * 这里有个新手很容易踩的坑：mavros 的服务调用是阻塞的，服务没返回之前
- * 主循环不会往下走。而 PX4 的 OFFBOARD 模式要求 setpoint 至少 2 Hz 地
- * 持续送进来，超过 0.5 s 收不到就会自动退出 OFFBOARD（表现为掉高度）。
- *
- * 所以：
- *   1) 服务本身要快（Python 那边最多花一两百毫秒）；
- *   2) 两次重试之间不能干等，必须继续 publish setpoint 保持悬停。
- * 下面这个循环就是“边保持悬停边等下一次重试”。
- */
+
 bool recognize_qr(ros::ServiceClient &vision_client, ros::Publisher &setpoint_pub,
                   ros::Rate &rate, std::string &text)
 {
@@ -169,7 +141,7 @@ int main(int argc, char **argv)
   // 记录当前时间，并赋值给变量last_request
   ros::Time last_request = ros::Time::now();
 
-  // ---------------------------- 起飞（和第一关一样） ----------------------------
+  // ---------------------------- 起飞 ----------------------------
   while (ros::ok())
   {
     if (current_state.mode != "OFFBOARD" && (ros::Time::now() - last_request > ros::Duration(3.0)))
