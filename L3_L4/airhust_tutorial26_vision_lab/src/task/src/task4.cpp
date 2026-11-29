@@ -10,24 +10,6 @@
 using std::cout;
 using std::endl;
 
-/* ============================================================================
- * 板块四 第四关：文字识别（OCR）
- *
- * 分工和前几关一样：
- *   C++（本文件）              —— 起飞、平飞到文字靶标上方、下降、悬停、调服务、打印、降落
- *   Python（scripts/task4_ocr.py）—— 订阅下视相机，预处理后交给 Tesseract 读字
- *
- * 接口还是 std_srvs/Trigger：
- *   success = 这一次读没读出文字
- *   message = 识别结果（如 "AIRHUST"）；失败时是 no_text / no_frame
- *
- * 这一关和第二关一样需要下降：文字笔画细，字太小 tesseract 读不出来。
- * 默认从 1.5 m 巡航高度降到 1.0 m 再识别。
- *
- * 任务链：
- *   起飞到 ALTITUDE → 平飞到 (1, 0) 文字靶标正上方 → 下降到 decode_altitude
- *   → 悬停 → 调服务 → 打印文字 → 在靶标上降落
- * ========================================================================== */
 
 // ---------------------- 任务参数（都能被 config/task4.yaml 覆盖） ----------------------
 int mission_num = 0;                 // 状态机当前走到第几步
@@ -55,12 +37,7 @@ void print_param()
     cout << "遥控器offboard" << std::endl;
 }
 
-/* 调视觉服务，没读出文字就重试。
- *
- * 这一关特别要注意：OCR 比二维码慢得多。Python 那边一次请求最多花 0.25 s，
- * 这里两次重试之间还要继续发 setpoint——PX4 的 OFFBOARD 超过 0.5 s 收不到
- * 目标就会退出模式，表现为掉高度。所以千万不能 ros::Duration(0.5).sleep()。
- */
+
 bool recognize_text(ros::ServiceClient &vision_client, ros::Publisher &setpoint_pub,
                     ros::Rate &rate, std::string &text)
 {
@@ -160,7 +137,7 @@ int main(int argc, char **argv)
   // 记录当前时间，并赋值给变量last_request
   ros::Time last_request = ros::Time::now();
 
-  // ---------------------------- 起飞（和第一关一样） ----------------------------
+  // ---------------------------- 起飞 ----------------------------
   while (ros::ok())
   {
     if (current_state.mode != "OFFBOARD" && (ros::Time::now() - last_request > ros::Duration(3.0)))
