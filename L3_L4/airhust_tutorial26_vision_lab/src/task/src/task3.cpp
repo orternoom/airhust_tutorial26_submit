@@ -10,26 +10,6 @@
 using std::cout;
 using std::endl;
 
-/* ============================================================================
- * 板块四 第三关：AprilTag 识别
- *
- * 分工和第二关一样：
- *   C++（本文件）                 —— 起飞、平飞到标签上方、悬停、调服务、打印、降落
- *   Python（scripts/task3_tag.py）—— 订阅下视相机，用 36h11 字典找标签、读出编号
- *
- * 接口还是 std_srvs/Trigger：
- *   success = 这一帧有没有找到标签
- *   message = 标签编号（十进制字符串，比如 "1"）；失败时是 no_tag / no_frame
- *
- * 和二维码那一关的区别：这一关默认**不用下降**。36h11 内部只有 6×6 个数据格，
- * 加上边框一共 8×8，每个模块的像素数比 33×33 的二维码大得多，1.5 m 已经够清楚。
- * 如果实拍时标签太小，把 config/task3.yaml 里的 decode_altitude 改到 1.0 就会下降。
- *
- * 任务链：
- *   起飞到 ALTITUDE → 平飞到 (1, 0) 标签正上方 →（可选下降）→ 悬停
- *   → 调服务读编号 → 打印 → 在标签上降落
- * ========================================================================== */
-
 // ---------------------- 任务参数（都能被 config/task3.yaml 覆盖） ----------------------
 int mission_num = 0;                 // 状态机当前走到第几步
 float if_debug = 1;                  // 1：程序自己切 OFFBOARD 并解锁；0：遥控器切
@@ -56,12 +36,7 @@ void print_param()
     cout << "遥控器offboard" << std::endl;
 }
 
-/* 调视觉服务，没找到标签就重试。
- *
- * 和第二关同一个坑：mavros 的服务调用是阻塞的，PX4 的 OFFBOARD 又要求 setpoint
- * 至少 2 Hz 持续输入，超过 0.5 s 收不到就退出 OFFBOARD（掉高度）。
- * 所以两次重试之间必须继续 publish，不能干等。
- */
+
 bool recognize_tag(ros::ServiceClient &vision_client, ros::Publisher &setpoint_pub,
                    ros::Rate &rate, std::string &tag)
 {
@@ -161,7 +136,7 @@ int main(int argc, char **argv)
   // 记录当前时间，并赋值给变量last_request
   ros::Time last_request = ros::Time::now();
 
-  // ---------------------------- 起飞（和第一关一样） ----------------------------
+  // ---------------------------- 起飞 ----------------------------
   while (ros::ok())
   {
     if (current_state.mode != "OFFBOARD" && (ros::Time::now() - last_request > ros::Duration(3.0)))
